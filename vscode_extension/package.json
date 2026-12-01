@@ -14,16 +14,16 @@
     "format": "vp fmt"
   },
   "dependencies": {
-    "vscode-languageclient": "^11.0.0"
+    "vscode-languageclient": "^12.0.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/vscode": "1.125.0",
     "typescript": "^7.0.2",
-    "vite-plus": "^1.7.0"
+    "vite-plus": "^1.8.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@^8.3.8000"
+    "vite": "npm:@voidzero-dev/vite-plus-core@^8.3.8001"
   },
   "contributes": {
     "languages": [
