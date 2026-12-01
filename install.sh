@@ -84,22 +84,33 @@
   # Let the user know if the installation was successful.
   "$DESTINATION" --version || fail 'There was an error installing the binary.'
 
-  # Find supported editor command-line interfaces.
+  # Find the Visual Studio Code command-line interface.
   VSCODE_COMMAND=''
-  CURSOR_COMMAND=''
   if command -v code > /dev/null 2>&1; then
     VSCODE_COMMAND=code
   elif [ -x '/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code' ]; then
     VSCODE_COMMAND='/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code'
   fi
-  if command -v cursor > /dev/null 2>&1; then
-    CURSOR_COMMAND=cursor
+
+  # Prefer Grok Build over Cursor because they share an extension directory.
+  GROK_BUILD_COMMAND=''
+  GROK_BUILD_NAME=''
+  if command -v grok-build > /dev/null 2>&1; then
+    GROK_BUILD_COMMAND=grok-build
+    GROK_BUILD_NAME='Grok Build'
+  elif [ -x '/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build' ]; then
+    GROK_BUILD_COMMAND='/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build'
+    GROK_BUILD_NAME='Grok Build'
+  elif command -v cursor > /dev/null 2>&1; then
+    GROK_BUILD_COMMAND=cursor
+    GROK_BUILD_NAME=Cursor
   elif [ -x '/Applications/Cursor.app/Contents/Resources/app/bin/cursor' ]; then
-    CURSOR_COMMAND='/Applications/Cursor.app/Contents/Resources/app/bin/cursor'
+    GROK_BUILD_COMMAND='/Applications/Cursor.app/Contents/Resources/app/bin/cursor'
+    GROK_BUILD_NAME=Cursor
   fi
 
   # Install the extension in each editor that is available.
-  if [ -n "$VSCODE_COMMAND" ] || [ -n "$CURSOR_COMMAND" ]; then
+  if [ -n "$VSCODE_COMMAND" ] || [ -n "$GROK_BUILD_COMMAND" ]; then
     EXTENSION_SOURCE="$TEMPDIR/mull.vsix"
     curl "$RELEASE_URL/mull.vsix" -o "$EXTENSION_SOURCE" -LSf ||
       fail 'There was an error downloading the editor extension.'
@@ -107,6 +118,7 @@
     # Install the extension using the given editor command, hiding Node.js deprecation warnings
     # which are emitted by the editor rather than the extension.
     install_extension() {
+      echo "Installing the Mull extension in $2..."
       if ! "$1" --install-extension "$EXTENSION_SOURCE" --force 2> "$TEMPDIR/stderr"; then
         cat "$TEMPDIR/stderr" >&2
         fail "There was an error installing the extension in $2."
@@ -122,9 +134,9 @@
       install_extension "$VSCODE_COMMAND" 'Visual Studio Code'
     fi
 
-    # Install the extension in Cursor if it was found.
-    if [ -n "$CURSOR_COMMAND" ]; then
-      install_extension "$CURSOR_COMMAND" 'Cursor'
+    # Install the extension in Grok Build or Cursor if either was found.
+    if [ -n "$GROK_BUILD_COMMAND" ]; then
+      install_extension "$GROK_BUILD_COMMAND" "$GROK_BUILD_NAME"
     fi
   fi
 
