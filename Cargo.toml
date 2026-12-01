@@ -9,15 +9,15 @@ repository = "https://github.com/stepchowfun/mull"
 license = "MIT"
 
 [dependencies]
-clap = { version = "4.6.8", features = ["derive"] }
+clap = { version = "4.6.10", features = ["derive"] }
 colored = "3.1.1"
-ignore = "0.4.34"
+ignore = "0.4.35"
 imagesize = "0.15.0"
 kamadak-exif = "0.6.2"
 percent-encoding = "2.3.2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-sha2 = "0.11.1"
+sha2 = "0.11.3"
 similar = "3.2.1"
 tokio = { version = "1.54.1", features = ["io-std", "macros", "rt-multi-thread", "sync", "time"] }
 tower-lsp-server = "0.23.0"
