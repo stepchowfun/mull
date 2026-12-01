@@ -94,11 +94,13 @@
 
   # Prefer Grok Build over Cursor because they share an extension directory.
   GROK_BUILD_COMMAND=''
-  GROK_BUILD_NAME='Grok Build'
+  GROK_BUILD_NAME=''
   if command -v grok-build > /dev/null 2>&1; then
     GROK_BUILD_COMMAND=grok-build
+    GROK_BUILD_NAME='Grok Build'
   elif [ -x '/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build' ]; then
     GROK_BUILD_COMMAND='/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build'
+    GROK_BUILD_NAME='Grok Build'
   elif command -v cursor > /dev/null 2>&1; then
     GROK_BUILD_COMMAND=cursor
     GROK_BUILD_NAME=Cursor
