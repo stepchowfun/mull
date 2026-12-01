@@ -118,6 +118,7 @@
     # Install the extension using the given editor command, hiding Node.js deprecation warnings
     # which are emitted by the editor rather than the extension.
     install_extension() {
+      echo "Installing the Mull extension in $2..."
       if ! "$1" --install-extension "$EXTENSION_SOURCE" --force 2> "$TEMPDIR/stderr"; then
         cat "$TEMPDIR/stderr" >&2
         fail "There was an error installing the extension in $2."
