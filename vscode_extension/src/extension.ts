@@ -1,4 +1,3 @@
-// Load the editor API and its Language Server Protocol client.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import * as vscode from 'vscode';
