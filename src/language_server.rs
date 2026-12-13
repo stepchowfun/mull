@@ -941,28 +941,28 @@ struct FileOperationSupport {
 
 // This is what a source offset within a page falls on.
 enum Occurrence<'a> {
-    // The page's title line, from the `#` through the end of the line, including trailing
+    // This is the page's title line, from the `#` through the end of the line, including trailing
     // whitespace. Navigating to a page leaves the cursor before the `#`.
     Title(&'a Page),
 
-    // A section's title line, from its `#` through its title's range. Navigating to a section
-    // leaves the cursor at its start, after its indentation.
+    // This is a section's title line, from its `#` through its title's range. Navigating to a
+    // section leaves the cursor at its start, after its indentation.
     SectionTitle(&'a Page, &'a Section),
 
-    // A link of any kind in the page's content.
+    // A link of any kind in the page's content
     Link(&'a Link),
 
-    // Anything else in the page.
+    // Anything else in the page
     Prose(&'a Page),
 }
 
 // This describes which part of a resolved text link a caller considers relevant.
 #[derive(Clone, Copy)]
 enum LinkExtent {
-    // The complete link, including its square-bracket delimiters, which names its whole target.
+    // The complete link, including its square-bracket delimiters, which names its whole target
     Whole,
 
-    // The part of the link's target at the offset, which names either its page or its section.
+    // The part of the link's target at the offset, which names either its page or its section
     Part,
 }
 
