@@ -469,7 +469,7 @@ interface Visit {
 }
 
 // A wiki's trail of visits, ending with the current page, and the visits that going back left
-// ahead, the next one last.
+// ahead, the next one last
 interface Trail {
   back: Visit[];
   forward: Visit[];
