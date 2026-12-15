@@ -7,7 +7,7 @@ documentation = "https://github.com/stepchowfun/mull"
 readme = "README.md"
 repository = "https://github.com/stepchowfun/mull"
 license = "MIT"
-keywords = ["wiki", "note-taking", "plain-text", "knowledge-management", "language-server"]
+keywords = ["knowledge-management", "language-server", "note-taking", "plain-text", "wiki"]
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
