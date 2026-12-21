@@ -10,79 +10,106 @@
 # We wrap everything in parentheses to prevent the shell from executing only a prefix of the script
 # if the download is interrupted.
 (
-  # Where the binary will be installed
-  DESTINATION="${PREFIX:-/usr/local/bin}/mull"
+  # Put the manual where man searches for pages associated with the binary directory.
+  BIN_DIRECTORY=$(dirname "${PREFIX:-/usr/local/bin}/mull")
+  BIN_DESTINATION="$BIN_DIRECTORY/mull"
+  case "$BIN_DIRECTORY" in
+    bin | */bin) MAN_DIRECTORY="$(dirname "$BIN_DIRECTORY")/share/man/man1" ;;
+    *) MAN_DIRECTORY="$BIN_DIRECTORY/man/man1" ;;
+  esac
+  MAN_DESTINATION="$MAN_DIRECTORY/mull.1"
 
   # Determine which binary to download.
-  FILENAME=''
+  BIN_SOURCE_FILENAME=''
   if uname -a | grep -qi 'x86_64.*GNU/Linux'; then
     echo 'x86-64 GNU Linux detected.'
-    FILENAME=mull-x86_64-unknown-linux-gnu
+    BIN_SOURCE_FILENAME=mull-x86_64-unknown-linux-gnu
   elif uname -a | grep -qi 'x86_64.*Linux'; then
     echo 'x86-64 non-GNU Linux detected.'
-    FILENAME=mull-x86_64-unknown-linux-musl
+    BIN_SOURCE_FILENAME=mull-x86_64-unknown-linux-musl
   elif uname -a | grep -qi 'aarch64.*GNU/Linux'; then
     echo 'AArch64 GNU Linux detected.'
-    FILENAME=mull-aarch64-unknown-linux-gnu
+    BIN_SOURCE_FILENAME=mull-aarch64-unknown-linux-gnu
   elif uname -a | grep -qi 'aarch64.*Linux'; then
     echo 'AArch64 non-GNU Linux detected.'
-    FILENAME=mull-aarch64-unknown-linux-musl
+    BIN_SOURCE_FILENAME=mull-aarch64-unknown-linux-musl
   elif uname -a | grep -qi 'Darwin.*x86_64'; then
     echo 'x86-64 macOS detected.'
-    FILENAME=mull-x86_64-apple-darwin
+    BIN_SOURCE_FILENAME=mull-x86_64-apple-darwin
   elif uname -a | grep -qi 'Darwin.*arm64'; then
     echo 'AArch64 macOS detected.'
-    FILENAME=mull-aarch64-apple-darwin
+    BIN_SOURCE_FILENAME=mull-aarch64-apple-darwin
   fi
 
-  # Find a temporary location for the binary.
-  TEMPDIR=$(mktemp -d /tmp/mull.XXXXXXXX)
-
-  # This is a helper function to clean up and fail.
+  # Report installation errors.
   fail() {
     echo "$1" >&2
-    rm -rf "$TEMPDIR"
     exit 1
   }
 
+  # Try the current user's permissions before asking sudo to retry.
+  sudo_if_needed() {
+    "$@" 2> /dev/null || sudo "$@"
+  }
+
   # Fail if there is no pre-built binary for this platform.
-  if [ -z "$FILENAME" ]; then
+  if [ -z "$BIN_SOURCE_FILENAME" ]; then
     fail 'Unfortunately, there is no pre-built binary for this platform.'
   fi
 
-  # Compute the full file path for the binary.
-  SOURCE="$TEMPDIR/$FILENAME"
+  # Stage the downloads and clean up on exit.
+  TEMPDIR=$(mktemp -d /tmp/mull.XXXXXXXX) || fail 'Unable to create a temporary directory.'
+  trap 'rm -rf "$TEMPDIR"' EXIT
+  BIN_SOURCE="$TEMPDIR/$BIN_SOURCE_FILENAME"
+  MAN_SOURCE="$TEMPDIR/mull.1"
 
-  # Locate the requested release, or the latest published release by default.
+  # Download the requested version, or the latest published version by default.
   if [ -n "${VERSION:-}" ]; then
     RELEASE_URL="https://github.com/stepchowfun/mull/releases/download/v$VERSION"
   else
     RELEASE_URL='https://github.com/stepchowfun/mull/releases/latest/download'
   fi
+  curl "$RELEASE_URL/$BIN_SOURCE_FILENAME" -o "$BIN_SOURCE" -LSf || fail 'There was an error downloading the binary.'
 
-  # Download the binary.
-  curl "$RELEASE_URL/$FILENAME" -o "$SOURCE" -LSf ||
-    fail 'There was an error downloading the binary.'
+  # Make the binary executable.
+  chmod 0755 "$BIN_SOURCE" || fail 'There was an error setting the permissions for the binary.'
 
-  # Make it executable.
-  chmod a+x "$SOURCE" || fail 'There was an error setting the permissions for the binary.'
+  # The release includes a manual page starting with v0.72.1.
+  if MAN_STATUS=$(curl "$RELEASE_URL/mull.1" -o "$MAN_SOURCE" -Lsf -w '%{http_code}'); then
+    chmod 0644 "$MAN_SOURCE" || fail 'There was an error setting the permissions for the manual page.'
+  else
+    [ "$MAN_STATUS" = 404 ] || fail "Unable to download the manual page from $RELEASE_URL/mull.1."
+    MAN_SOURCE=''
+  fi
 
-  # Install it at the requested destination.
-  # shellcheck disable=SC2024
-  mv -f "$SOURCE" "$DESTINATION" 2> /dev/null ||
-    sudo mv -f "$SOURCE" "$DESTINATION" < /dev/tty ||
-    fail "Unable to install the binary at $DESTINATION."
+  # Make new installation directories traversable and preserve the modes of existing directories.
+  (umask 022 && sudo_if_needed mkdir -p "$BIN_DIRECTORY") ||
+    fail "Unable to create the binary directory at $BIN_DIRECTORY."
+  if [ -n "$MAN_SOURCE" ]; then
+    (umask 022 && sudo_if_needed mkdir -p "$MAN_DIRECTORY") ||
+      fail "Unable to create the manual directory at $MAN_DIRECTORY."
+  fi
 
-  # If SELinux is installed, apply the default security context to the binary.
-  # shellcheck disable=SC2024
+  # Install the binary and the manual page.
+  sudo_if_needed mv -f "$BIN_SOURCE" "$BIN_DESTINATION" ||
+    fail "Unable to install the binary at $BIN_DESTINATION."
+  if [ -n "$MAN_SOURCE" ]; then
+    sudo_if_needed mv -f "$MAN_SOURCE" "$MAN_DIRECTORY/" ||
+      fail "Unable to install the manual page at $MAN_DESTINATION."
+  fi
+
+  # If SELinux is installed, apply the default security context to the installed files.
   if command -v restorecon > /dev/null 2>&1; then
-    restorecon "$DESTINATION" > /dev/null 2>&1 ||
-    sudo restorecon "$DESTINATION" < /dev/tty ||
-    fail 'Unable to set SELinux attributes on the binary.'
+    sudo_if_needed restorecon "$BIN_DESTINATION" ||
+      fail 'Failed to set SELinux attributes on the binary.'
+    if [ -n "$MAN_SOURCE" ]; then
+      sudo_if_needed restorecon "$MAN_DESTINATION" ||
+        fail 'Failed to set SELinux attributes on the manual page.'
+    fi
   fi
 
   # Let the user know if the installation was successful.
-  "$DESTINATION" --version || fail 'There was an error installing the binary.'
+  "$BIN_DESTINATION" --version || fail 'There was an error installing the binary.'
 
   # Find the Visual Studio Code command-line interface.
   VSCODE_COMMAND=''
@@ -139,7 +166,4 @@
       install_extension "$GROK_BUILD_COMMAND" "$GROK_BUILD_NAME"
     fi
   fi
-
-  # Remove the temporary directory.
-  rm -rf "$TEMPDIR"
 )
