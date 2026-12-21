@@ -1,0 +1,59 @@
+.TH MULL 1 "2026-12-21" "Mull"
+.SH NAME
+mull \- check and format plain-text wikis
+.SH SYNOPSIS
+.B mull
+.RI [ command ]
+.SH DESCRIPTION
+.B mull
+organizes notes in a plain-text wiki containing linked pages in a single
+.B .mull
+file.
+Its language server supports interactive editing in Visual Studio Code and
+compatible editors.
+.SH COMMANDS
+.TP
+.B check
+Check that a wiki is valid and formatted.
+By default this runs stale scripts before checking the wiki.
+.TP
+.B format
+Format a wiki and run its stale scripts.
+This is the default command.
+.TP
+.B language\-server
+Start the language server used by editor extensions.
+.TP
+.BI "help " command
+Show the options for the given command.
+.SH OPTIONS
+.TP
+.BI "\-\-path " PATH
+For
+.B check
+and
+.BR format ,
+choose a wiki file explicitly.
+.TP
+.BI "\-\-scripts " MODE
+For
+.B check
+and
+.BR format ,
+choose which scripts to run:
+.BR none ,
+.BR stale " (the default), or " all .
+.TP
+.BR \-h ", " \-\-help
+Print help and exit.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.SH EXAMPLES
+Check formatting in a continuous integration job.
+.PP
+.B mull check \-\-path wiki.mull
+.SH SEE ALSO
+.UR https://github.com/stepchowfun/mull
+Mull documentation
+.UE

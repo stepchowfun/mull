@@ -271,7 +271,8 @@ jobs:
           'artifacts/mull-aarch64-apple-darwin' \
           'artifacts/mull-x86_64-pc-windows-msvc.exe' \
           'artifacts/mull-aarch64-pc-windows-msvc.exe' \
-          'artifacts/mull.vsix'
+          'artifacts/mull.vsix' \
+          'man/mull.1'
         echo "Created release v$VERSION."
     - uses: stepchowfun/toast/.github/actions/toast@main
       with:
