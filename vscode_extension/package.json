@@ -20,10 +20,10 @@
     "@types/node": "^26.6.12",
     "@types/vscode": "1.125.0",
     "typescript": "^7.1.2",
-    "vite-plus": "^1.11.0"
+    "vite-plus": "^1.12.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.4000"
+    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.5000"
   },
   "contributes": {
     "languages": [
