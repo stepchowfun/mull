@@ -2,7 +2,7 @@
 
 [![Build status](https://github.com/stepchowfun/mull/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stepchowfun/mull/actions?query=branch%3Amain)
 
-*Mull* is a tool for taking notes and organizing knowledge in a plain text file. Inspired by the classic experience of writing code in an IDE, Mull has an extension for [Visual Studio Code](https://code.visualstudio.com/) and [Grok Build](https://grok.com/product/build) (formerly Cursor) that provides syntax highlighting, hover previews, completions, diagnostics, formatting, and refactoring.
+*Mull* is a tool for taking notes and organizing knowledge in a plain text file. You can use it from the command-line or via an extension for [Visual Studio Code](https://code.visualstudio.com/) that provides syntax highlighting, hover previews, completions, diagnostics, formatting, and refactoring.
 
 ![Welcome to Mull.](https://raw.githubusercontent.com/stepchowfun/mull/main/screenshots/mull.png)
 
@@ -197,7 +197,7 @@ These common keyboard shortcuts are helpful when navigating and editing a wiki:
 | Rename a page or section | `F2` | `F2` |
 | Format the wiki | `Shift + Option + F` | `Shift + Alt + F` |
 
-Most of these keyboard shortcuts are standard in Visual Studio Code and Grok Build, so they may be familiar to you already. You can remap them.
+Most of these keyboard shortcuts are standard in Visual Studio Code, so they may be familiar to you already. You can remap them.
 
 ## Usage
 
@@ -237,7 +237,7 @@ If you're running macOS or Linux, you can install Mull with this command:
 curl https://raw.githubusercontent.com/stepchowfun/mull/main/install.sh -LSfs | sh
 ```
 
-It first installs the binary, then installs the extension in Visual Studio Code and Grok Build if it finds them. Older Cursor installations are also supported.
+It first installs the binary, then installs the extension in Visual Studio Code if it finds them. Older Cursor installations are also supported.
 
 The same command can be used again to update to the latest version.
 
@@ -263,7 +263,7 @@ You can run that command with `--force` to update an existing installation.
 
 The macOS / Linux installation command will install the extension automatically, so you can skip this section if you use that installation method.
 
-First, make sure you have [Visual Studio Code](https://code.visualstudio.com/), the [Grok Build desktop app](https://grok.com/product/build), or an older version of Cursor installed.
+First, make sure you have [Visual Studio Code](https://code.visualstudio.com/) or a compatible editor installed.
 
 To install the Mull extension, download the `mull.vsix` file from the [latest release](https://github.com/stepchowfun/mull/releases/latest) and install it via the "Install from VSIX..." option in the `...` menu at the top of the Extensions view of the Primary Side Bar.
 
