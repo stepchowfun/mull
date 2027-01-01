@@ -263,7 +263,7 @@ You can run that command with `--force` to update an existing installation.
 
 The macOS / Linux installation command will install the extension automatically, so you can skip this section if you use that installation method.
 
-First, make sure you have [Visual Studio Code](https://code.visualstudio.com/) or a compatible editor.
+First, make sure you have [Visual Studio Code](https://code.visualstudio.com/) or a compatible editor installed.
 
 To install the Mull extension, download the `mull.vsix` file from the [latest release](https://github.com/stepchowfun/mull/releases/latest) and install it via the "Install from VSIX..." option in the `...` menu at the top of the Extensions view of the Primary Side Bar.
 
