@@ -2,7 +2,7 @@
 
 [![Build status](https://github.com/stepchowfun/mull/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stepchowfun/mull/actions?query=branch%3Amain)
 
-*Mull* is a tool for taking notes and organizing knowledge in a plain text file. You can use it from the command line or via an extension for [Visual Studio Code](https://code.visualstudio.com/) that provides syntax highlighting, hover previews, completions, diagnostics, formatting, and refactoring.
+*Mull* is a tool for taking notes and organizing knowledge in a plain text file. You can use it from the command-line or via an extension for [Visual Studio Code](https://code.visualstudio.com/) that provides syntax highlighting, hover previews, completions, diagnostics, formatting, and refactoring.
 
 ![Welcome to Mull.](https://raw.githubusercontent.com/stepchowfun/mull/main/screenshots/mull.png)
 
@@ -237,7 +237,7 @@ If you're running macOS or Linux, you can install Mull with this command:
 curl https://raw.githubusercontent.com/stepchowfun/mull/main/install.sh -LSfs | sh
 ```
 
-It first installs the binary, then installs the extension if it finds Visual Studio Code. Older Cursor installations are also supported.
+It first installs the binary, then installs the extension in Visual Studio Code if it finds them. Older Cursor installations are also supported.
 
 The same command can be used again to update to the latest version.
 
